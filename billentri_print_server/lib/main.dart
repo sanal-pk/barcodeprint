@@ -13,7 +13,7 @@ void main() async {
   await windowManager.ensureInitialized();
 
   final WindowOptions windowOptions = const WindowOptions(
-    size: Size(240, 48),
+    size: Size(260, 72),
     center: false,
     skipTaskbar: false,
     titleBarStyle: TitleBarStyle.hidden,

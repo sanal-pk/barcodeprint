@@ -22,8 +22,8 @@ class _DashboardScreenState extends State<DashboardScreen>
   bool _isExpanded = false;
   late final AnimationController _blinkController;
 
-  static const Size _collapsedSize = Size(240, 48);
-  static const Size _expandedSize = Size(340, 400);
+  static const Size _collapsedSize = Size(260, 72);
+  static const Size _expandedSize = Size(360, 444);
 
   @override
   void initState() {
@@ -52,49 +52,52 @@ class _DashboardScreenState extends State<DashboardScreen>
     const brandColor = Color(0xFF016F42);
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: DragToMoveArea(
-        child: GestureDetector(
-          onTap: () => _toggleExpanded(true),
-          child: Container(
-            width: _collapsedSize.width,
-            height: _collapsedSize.height,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: brandColor,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                FadeTransition(
-                  opacity: Tween<double>(begin: 0.25, end: 1.0)
-                      .animate(_blinkController),
-                  child: Container(
-                    width: 10,
-                    height: 10,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF4ADE80),
-                      shape: BoxShape.circle,
+      body: Padding(
+        padding: const EdgeInsets.only(right: 20, bottom: 24),
+        child: DragToMoveArea(
+          child: GestureDetector(
+            onTap: () => _toggleExpanded(true),
+            child: Container(
+              width: 240,
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: brandColor,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.25),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FadeTransition(
+                    opacity: Tween<double>(begin: 0.25, end: 1.0)
+                        .animate(_blinkController),
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF4ADE80),
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'Billentri - Barcode',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(width: 10),
+                  const Text(
+                    'Billentri - Barcode',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -115,194 +118,266 @@ class _DashboardScreenState extends State<DashboardScreen>
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: DragToMoveArea(
-        child: Container(
-          width: _expandedSize.width,
-          height: _expandedSize.height,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.18),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              // Compact Header
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: const BoxDecoration(
-                  color: brandColor,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      body: Padding(
+        padding: const EdgeInsets.only(right: 20, bottom: 24),
+        child: DragToMoveArea(
+          child: Container(
+            width: 340,
+            height: 420,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF9FAFB),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.grey.shade200),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
                 ),
-                child: Row(
-                  children: [
-                    FadeTransition(
-                      opacity: Tween<double>(begin: 0.25, end: 1.0)
-                          .animate(_blinkController),
-                      child: Container(
-                        width: 9,
-                        height: 9,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF4ADE80),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
+              ],
+            ),
+            child: Column(
+              children: [
+                // Compact Header
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF016F42), Color(0xFF028A52)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Billentri - Barcode',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(18),
                     ),
-                    InkWell(
-                      onTap: () => _toggleExpanded(false),
-                      child: const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: Colors.white,
-                        size: 22,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Compact Body: Small QR + Test Barcode + Check Server
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  ),
+                  child: Row(
                     children: [
-                      Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade200),
-                            ),
-                            child: QrImageView(
-                              data: serverUrl,
-                              version: QrVersions.auto,
-                              size: 130.0,
-                              eyeStyle: const QrEyeStyle(
-                                eyeShape: QrEyeShape.square,
-                                color: brandColor,
-                              ),
-                              dataModuleStyle: const QrDataModuleStyle(
-                                dataModuleShape: QrDataModuleShape.square,
-                                color: brandColor,
-                              ),
-                            ),
+                      FadeTransition(
+                        opacity: Tween<double>(begin: 0.25, end: 1.0)
+                            .animate(_blinkController),
+                        child: Container(
+                          width: 9,
+                          height: 9,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF4ADE80),
+                            shape: BoxShape.circle,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            serverUrl,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade700,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed: () async {
-                              final payload = {
-                                'profile': _selectedProfile.id,
-                                'items': [
-                                  {
-                                    "companyName": "BillEntri",
-                                    "itemName": "Apple",
-                                    "barcode": "108011520",
-                                    "price": 100.00,
-                                    "currency": "Rs.",
-                                    "marginLeft": 15,
-                                    "marginTop": 15,
-                                    "rowGap": 3,
-                                    "columnGap": 0
-                                  },
-                                  {
-                                    "companyName": "BillEntri",
-                                    "itemName": "Orange",
-                                    "barcode": "115545420",
-                                    "price": 180.00,
-                                    "currency": "Rs.",
-                                    "marginLeft": 15,
-                                    "marginTop": 15,
-                                    "rowGap": 3,
-                                    "columnGap": 0
-                                  }
-                                ],
-                              };
-
-                              try {
-                                final client = HttpClient();
-                                final request = await client.postUrl(
-                                  Uri.parse('http://$localIp:$port/print-bulk'),
-                                );
-                                request.headers.set('content-type', 'application/json');
-                                request.write(jsonEncode(payload));
-                                final response = await request.close();
-                                if (response.statusCode == 200 && context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Test print sent successfully!'),
-                                      backgroundColor: Colors.green,
-                                    ),
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Test print failed: $e'),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                            icon: const Icon(Icons.print, size: 18),
-                            label: const Text('Test Barcode'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: brandColor,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          'Billentri - Barcode',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.2,
                           ),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: () => launchUrl(Uri.parse(serverUrl)),
-                            icon: const Icon(Icons.open_in_new, size: 18),
-                            label: const Text('Check Server'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: brandColor,
-                              side: const BorderSide(color: brandColor),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Text(
+                          'LIVE',
+                          style: TextStyle(
+                            color: Color(0xFFBBF7D0),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.8,
                           ),
-                        ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      InkWell(
+                        onTap: () => _toggleExpanded(false),
+                        borderRadius: BorderRadius.circular(12),
+                        child: const Padding(
+                          padding: EdgeInsets.all(2),
+                          child: Icon(
+                            Icons.keyboard_arrow_down,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+                // Compact Body: QR Card + Action Buttons
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          children: [
+                            Text(
+                              'Scan to Connect',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade600,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: Colors.grey.shade200),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.05),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: QrImageView(
+                                data: serverUrl,
+                                version: QrVersions.auto,
+                                size: 132.0,
+                                eyeStyle: const QrEyeStyle(
+                                  eyeShape: QrEyeShape.square,
+                                  color: brandColor,
+                                ),
+                                dataModuleStyle: const QrDataModuleStyle(
+                                  dataModuleShape: QrDataModuleShape.square,
+                                  color: brandColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade200.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                serverUrl,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.grey.shade800,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ElevatedButton.icon(
+                              onPressed: () async {
+                                final payload = {
+                                  'profile': _selectedProfile.id,
+                                  'items': [
+                                    {
+                                      "companyName": "BillEntri",
+                                      "itemName": "Apple",
+                                      "barcode": "108011520",
+                                      "price": 100.00,
+                                      "currency": "Rs.",
+                                      "marginLeft": 15,
+                                      "marginTop": 15,
+                                      "rowGap": 3,
+                                      "columnGap": 0
+                                    },
+                                    {
+                                      "companyName": "BillEntri",
+                                      "itemName": "Orange",
+                                      "barcode": "115545420",
+                                      "price": 180.00,
+                                      "currency": "Rs.",
+                                      "marginLeft": 15,
+                                      "marginTop": 15,
+                                      "rowGap": 3,
+                                      "columnGap": 0
+                                    }
+                                  ],
+                                };
+
+                                try {
+                                  final client = HttpClient();
+                                  final request = await client.postUrl(
+                                    Uri.parse('http://$localIp:$port/print-bulk'),
+                                  );
+                                  request.headers.set('content-type', 'application/json');
+                                  request.write(jsonEncode(payload));
+                                  final response = await request.close();
+                                  if (response.statusCode == 200 && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Test print sent successfully!'),
+                                        backgroundColor: Colors.green,
+                                      ),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Test print failed: $e'),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                              icon: const Icon(Icons.print, size: 18),
+                              label: const Text('Test Barcode'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: brandColor,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: () => launchUrl(Uri.parse(serverUrl)),
+                              icon: const Icon(Icons.open_in_new, size: 18),
+                              label: const Text('Check Server'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: brandColor,
+                                side: const BorderSide(color: brandColor),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
