@@ -23,7 +23,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   late final AnimationController _blinkController;
 
   static const Size _collapsedSize = Size(240, 48);
-  static const Size _expandedSize = Size(920, 620);
+  static const Size _expandedSize = Size(340, 400);
 
   @override
   void initState() {
@@ -45,9 +45,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final targetSize = expand ? _expandedSize : _collapsedSize;
     await windowManager.setSize(targetSize);
     await windowManager.setResizable(false);
-    if (!expand) {
-      await windowManager.setAlignment(Alignment.bottomRight);
-    }
+    await windowManager.setAlignment(Alignment.bottomRight);
   }
 
   Widget _buildCollapsedPill() {
@@ -118,255 +116,110 @@ class _DashboardScreenState extends State<DashboardScreen>
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DragToMoveArea(
-        child: Stack(
-          children: [
-            Center(
-              child: Container(
-                width: 900,
-                height: 600,
-                margin: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: Row(
+        child: Container(
+          width: _expandedSize.width,
+          height: _expandedSize.height,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.grey.shade200),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.18),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
             children: [
-              // Left Panel
+              // Compact Header
               Container(
-                width: 300,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: const BoxDecoration(
                   color: brandColor,
-                  borderRadius: BorderRadius.horizontal(
-                    left: Radius.circular(16),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Row(
                   children: [
-                    const Text(
-                      'BillEntri',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Billing Made Simple',
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.9),
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: QrImageView(
-                        data: serverUrl,
-                        version: QrVersions.auto,
-                        size: 200.0,
-                        eyeStyle: const QrEyeStyle(
-                          eyeShape: QrEyeShape.square,
-                          color: brandColor,
-                        ),
-                        dataModuleStyle: const QrDataModuleStyle(
-                          dataModuleShape: QrDataModuleShape.square,
-                          color: brandColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    InkWell(
-                      onTap: () async {
-                        final testUrl = Uri.parse('$serverUrl/test');
-                        if (await canLaunchUrl(testUrl)) {
-                          await launchUrl(testUrl);
-                        }
-                      },
+                    FadeTransition(
+                      opacity: Tween<double>(begin: 0.25, end: 1.0)
+                          .animate(_blinkController),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 16,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: Colors.white.withOpacity(0.5)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              serverUrl,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontFamily: 'monospace',
-                                fontSize: 14,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(width: 8),
-                            const Icon(
-                              Icons.open_in_browser,
-                              color: Colors.white,
-                              size: 16,
-                            ),
-                          ],
+                        width: 9,
+                        height: 9,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF4ADE80),
+                          shape: BoxShape.circle,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Scan from BillEntri App',
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.75),
-                        fontSize: 12,
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Billentri - Barcode',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => _toggleExpanded(false),
+                      child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: Colors.white,
+                        size: 22,
                       ),
                     ),
                   ],
                 ),
               ),
-
-              // Right Panel
+              // Compact Body: Small QR + Test Barcode + Check Server
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(40),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: const [
-                          Icon(Icons.print, color: brandColor, size: 28),
-                          SizedBox(width: 12),
+                      Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.shade200),
+                            ),
+                            child: QrImageView(
+                              data: serverUrl,
+                              version: QrVersions.auto,
+                              size: 130.0,
+                              eyeStyle: const QrEyeStyle(
+                                eyeShape: QrEyeShape.square,
+                                color: brandColor,
+                              ),
+                              dataModuleStyle: const QrDataModuleStyle(
+                                dataModuleShape: QrDataModuleShape.square,
+                                color: brandColor,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
                           Text(
-                            'Printer Setup Guide',
+                            serverUrl,
                             style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1F2937),
+                              fontSize: 12,
+                              color: Colors.grey.shade700,
+                              fontFamily: 'monospace',
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 32),
-                      _buildStep(
-                        1,
-                        'Connect barcode printer',
-                        'to your PC via USB.',
-                      ),
-                      const SizedBox(height: 16),
-                      _buildStep(
-                        2,
-                        'Open Control Panel',
-                        '> Devices and Printers.',
-                      ),
-                      const SizedBox(height: 16),
-                      _buildStep(
-                        3,
-                        'Right-click your printer',
-                        '(e.g., TSC TTP-244 Pro) and select Printer properties.',
-                      ),
-                      const SizedBox(height: 16),
-                      _buildStep(
-                        4,
-                        'Go to the Sharing tab',
-                        'check Share this printer.',
-                      ),
-                      const SizedBox(height: 16),
-                      _buildStep(
-                        5,
-                        'Give it the share name',
-                        'barcode and click Apply.',
-                        highlightText: 'barcode',
-                      ),
-                      const SizedBox(height: 16),
-                      _buildStep(
-                        6,
-                        'Scan the QR code',
-                        'on the left using the BillEntri app and Save. You can now print directly from the Purchase screen!',
-                      ),
-
-                      const Spacer(),
-                      const Divider(),
-                      const SizedBox(height: 12),
-                      // Printer profile selector
-                      Row(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Icon(Icons.tune, color: brandColor, size: 18),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Printer Profile:',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                              color: Color(0xFF374151),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<PrinterProfile>(
-                                value: _selectedProfile,
-                                isExpanded: true,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Color(0xFF374151),
-                                ),
-                                items: PrinterProfile.all
-                                    .map(
-                                      (p) => DropdownMenuItem<PrinterProfile>(
-                                        value: p,
-                                        child: Text(p.displayName),
-                                      ),
-                                    )
-                                    .toList(),
-                                onChanged: (p) {
-                                  if (p != null) {
-                                    setState(() => _selectedProfile = p);
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.info_outline,
-                            color: Colors.blue,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Currently Supported on Windows Only. The server is running in the background.',
-                              style: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
                           ElevatedButton.icon(
                             onPressed: () async {
                               final payload = {
@@ -425,14 +278,22 @@ class _DashboardScreenState extends State<DashboardScreen>
                               }
                             },
                             icon: const Icon(Icons.print, size: 18),
-                            label: const Text('Test Print'),
+                            label: const Text('Test Barcode'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: brandColor,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: () => launchUrl(Uri.parse(serverUrl)),
+                            icon: const Icon(Icons.open_in_new, size: 18),
+                            label: const Text('Check Server'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: brandColor,
+                              side: const BorderSide(color: brandColor),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                             ),
                           ),
                         ],
@@ -443,18 +304,6 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
             ],
           ),
-        ),
-            ),
-            Positioned(
-              top: 18,
-              right: 18,
-              child: IconButton(
-                tooltip: 'Minimize to shortcut',
-                icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                onPressed: () => _toggleExpanded(false),
-              ),
-            ),
-          ],
         ),
       ),
     );
