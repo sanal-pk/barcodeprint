@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,35 +16,127 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen>
+    with SingleTickerProviderStateMixin {
   PrinterProfile _selectedProfile = PrinterProfile.tscTtp244Pro2Up;
+  bool _isExpanded = false;
+  late final AnimationController _blinkController;
+
+  static const Size _collapsedSize = Size(240, 48);
+  static const Size _expandedSize = Size(920, 620);
+
+  @override
+  void initState() {
+    super.initState();
+    _blinkController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _blinkController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggleExpanded(bool expand) async {
+    setState(() => _isExpanded = expand);
+    final targetSize = expand ? _expandedSize : _collapsedSize;
+    await windowManager.setSize(targetSize);
+    await windowManager.setResizable(false);
+    if (!expand) {
+      await windowManager.setAlignment(Alignment.bottomRight);
+    }
+  }
+
+  Widget _buildCollapsedPill() {
+    const brandColor = Color(0xFF016F42);
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DragToMoveArea(
+        child: GestureDetector(
+          onTap: () => _toggleExpanded(true),
+          child: Container(
+            width: _collapsedSize.width,
+            height: _collapsedSize.height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: brandColor,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FadeTransition(
+                  opacity: Tween<double>(begin: 0.25, end: 1.0)
+                      .animate(_blinkController),
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF4ADE80),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'Billentri - Barcode',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (!_isExpanded) {
+      return _buildCollapsedPill();
+    }
+
     final localIp = widget.localIp;
     final port = widget.port;
     final serverUrl = 'http://$localIp:$port';
     const brandColor = Color(0xFF016F42);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6),
-      body: Center(
-        child: Container(
-          width: 900,
-          height: 600,
-          margin: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Row(
+      backgroundColor: Colors.transparent,
+      body: DragToMoveArea(
+        child: Stack(
+          children: [
+            Center(
+              child: Container(
+                width: 900,
+                height: 600,
+                margin: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.15),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Row(
             children: [
               // Left Panel
               Container(
@@ -351,6 +443,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
+        ),
+            ),
+            Positioned(
+              top: 18,
+              right: 18,
+              child: IconButton(
+                tooltip: 'Minimize to shortcut',
+                icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                onPressed: () => _toggleExpanded(false),
+              ),
+            ),
+          ],
         ),
       ),
     );

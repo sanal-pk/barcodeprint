@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:system_tray/system_tray.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
@@ -13,14 +13,19 @@ void main() async {
   await windowManager.ensureInitialized();
 
   final WindowOptions windowOptions = const WindowOptions(
-    size: Size(1000, 700),
-    center: true,
+    size: Size(240, 48),
+    center: false,
     skipTaskbar: false,
-    titleBarStyle: TitleBarStyle.normal,
+    titleBarStyle: TitleBarStyle.hidden,
+    backgroundColor: Colors.transparent,
+    alwaysOnTop: true,
   );
 
   // Show the window right away – don't block on server startup.
   windowManager.waitUntilReadyToShow(windowOptions, () async {
+    await windowManager.setAsFrameless();
+    await windowManager.setResizable(false);
+    await windowManager.setAlignment(Alignment.bottomRight);
     await windowManager.show();
     await windowManager.focus();
   });

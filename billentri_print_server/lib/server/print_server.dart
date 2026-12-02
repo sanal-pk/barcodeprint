@@ -23,6 +23,18 @@ class PrintItem {
   final int barcodeRow;
   final int decimalPlaces;
 
+  // Visibility & pricing options
+  final bool showCompanyName;
+  final bool showItemName;
+  final bool showPrice;
+  final bool showBarcodeText;
+  final bool showDate;
+  final String priceType;
+  final bool showMrp;
+  final double mrp;
+  final double sRate;
+  final String pricePrefix;
+
   // Font settings
   final String companyFont;
   final int companyFontSize;
@@ -47,6 +59,16 @@ class PrintItem {
     this.columnGap = 0.0,
     this.barcodeRow = 1,
     this.decimalPlaces = 3,
+    this.showCompanyName = true,
+    this.showItemName = true,
+    this.showPrice = true,
+    this.showBarcodeText = true,
+    this.showDate = false,
+    this.priceType = '',
+    this.showMrp = false,
+    this.mrp = 0.0,
+    this.sRate = 0.0,
+    this.pricePrefix = '',
     this.companyFont = "1",
     this.companyFontSize = 1,
     this.itemFont = "2",
@@ -72,6 +94,16 @@ class PrintItem {
       columnGap: (json['columnGap'] ?? 0).toDouble(),
       barcodeRow: json['barcodeRow'] ?? 1,
       decimalPlaces: json['decimalPlaces'] ?? 3,
+      showCompanyName: json['showCompanyName'] ?? true,
+      showItemName: json['showItemName'] ?? true,
+      showPrice: json['showPrice'] ?? true,
+      showBarcodeText: json['showBarcodeText'] ?? true,
+      showDate: json['showDate'] ?? false,
+      priceType: json['priceType']?.toString() ?? '',
+      showMrp: json['showMrp'] ?? false,
+      mrp: (json['mrp'] ?? 0).toDouble(),
+      sRate: (json['sRate'] ?? 0).toDouble(),
+      pricePrefix: json['pricePrefix']?.toString() ?? '',
       companyFont: json['companyFont']?.toString() ?? "1",
       companyFontSize: json['companyFontSize'] ?? 1,
       itemFont: json['itemFont']?.toString() ?? "2",
@@ -615,8 +647,16 @@ class PrintServer {
         PrinterProfile profile = PrinterProfile.tscTtp244Pro2Up;
 
         if (decoded is List) {
-          // Backward-compatible: bare array defaults to TSC 2-up
+          // Bare array: read profile from first item if present, else default to TSC 2-up
           jsonList = decoded;
+          if (jsonList.isNotEmpty && jsonList.first is Map) {
+            final profileId = (jsonList.first as Map)['profile'] as String? ?? '';
+            if (profileId.isNotEmpty) {
+              profile =
+                  PrinterProfile.fromId(profileId) ??
+                  PrinterProfile.tscTtp244Pro2Up;
+            }
+          }
         } else if (decoded is Map) {
           jsonList = (decoded['items'] as List<dynamic>?) ?? [];
           final profileId = decoded['profile'] as String? ?? '';
@@ -743,31 +783,35 @@ class PrintServer {
     int currentY = 15 + item.marginTop.toInt();
 
     // 1. Company Name — uppercase, small font, no bold
-    final companyLines = splitText(item.companyName.toUpperCase(), companyMaxChars);
-    for (var line in companyLines) {
-      int compX = getCenteredX(
-        line,
-        centerX,
-        item.companyFont,
-        item.companyFontSize,
-      );
-      buf.write(
-        'TEXT $compX,$currentY,"${item.companyFont}",0,${item.companyFontSize},${item.companyFontSize},"$line"\r\n',
-      );
-      currentY += 13 + item.rowGap.toInt();
+    if (item.showCompanyName && item.companyName.isNotEmpty) {
+      final companyLines = splitText(item.companyName.toUpperCase(), companyMaxChars);
+      for (var line in companyLines) {
+        int compX = getCenteredX(
+          line,
+          centerX,
+          item.companyFont,
+          item.companyFontSize,
+        );
+        buf.write(
+          'TEXT $compX,$currentY,"${item.companyFont}",0,${item.companyFontSize},${item.companyFontSize},"$line"\r\n',
+        );
+        currentY += 13 + item.rowGap.toInt();
+      }
     }
 
     // 2. Item Name — bold (double-strike offset)
-    final nameLines = splitText(item.itemName, itemMaxChars);
-    for (var line in nameLines) {
-      final nx = getCenteredX(line, centerX, item.itemFont, item.itemFontSize);
-      buf.write(
-        'TEXT $nx,$currentY,"${item.itemFont}",0,${item.itemFontSize},${item.itemFontSize},"$line"\r\n',
-      );
-      buf.write(
-        'TEXT ${nx + 1},$currentY,"${item.itemFont}",0,${item.itemFontSize},${item.itemFontSize},"$line"\r\n',
-      ); // bold effect
-      currentY += 22 + item.rowGap.toInt();
+    if (item.showItemName && item.itemName.isNotEmpty) {
+      final nameLines = splitText(item.itemName, itemMaxChars);
+      for (var line in nameLines) {
+        final nx = getCenteredX(line, centerX, item.itemFont, item.itemFontSize);
+        buf.write(
+          'TEXT $nx,$currentY,"${item.itemFont}",0,${item.itemFontSize},${item.itemFontSize},"$line"\r\n',
+        );
+        buf.write(
+          'TEXT ${nx + 1},$currentY,"${item.itemFont}",0,${item.itemFontSize},${item.itemFontSize},"$line"\r\n',
+        ); // bold effect
+        currentY += 22 + item.rowGap.toInt();
+      }
     }
 
     // 3. Barcode – height & bar widths scale with label dimensions
@@ -799,31 +843,59 @@ class PrintServer {
     currentY += barcodeHeight + 10;
 
     // 4. Barcode Text — no bold, single write
-    buf.write(
-      'TEXT ${getCenteredX(item.barcode, centerX, item.barcodeTextFont, item.barcodeTextFontSize)},$currentY,"${item.barcodeTextFont}",0,${item.barcodeTextFontSize},${item.barcodeTextFontSize},"${item.barcode}"\r\n',
-    );
-    currentY += 18 + item.rowGap.toInt();
+    if (item.showBarcodeText) {
+      buf.write(
+        'TEXT ${getCenteredX(item.barcode, centerX, item.barcodeTextFont, item.barcodeTextFontSize)},$currentY,"${item.barcodeTextFont}",0,${item.barcodeTextFontSize},${item.barcodeTextFontSize},"${item.barcode}"\r\n',
+      );
+      currentY += 18 + item.rowGap.toInt();
+    }
 
     // 5. Price — bold (double-strike offset)
-    final currency = item.currency.replaceAll('₹', 'Rs.');
-    String currencyPrefix = currency.endsWith(':') ? currency : '$currency:';
-    if (currency.isEmpty) currencyPrefix = '';
+    if (item.showPrice) {
+      final currency = item.currency.replaceAll('₹', 'Rs.');
+      final double displayPrice;
+      if (item.priceType.toLowerCase() == 'mrp' && item.mrp > 0) {
+        displayPrice = item.mrp;
+      } else if (item.priceType.toLowerCase() == 'srate' && item.sRate > 0) {
+        displayPrice = item.sRate;
+      } else {
+        displayPrice = item.price;
+      }
 
-    // Use dynamic decimal places (defaults to 3)
-    final priceStr =
-        '$currencyPrefix${item.price.toStringAsFixed(item.decimalPlaces)}';
-    int priceX = getCenteredX(
-      priceStr,
-      centerX,
-      item.priceFont,
-      item.priceFontSize,
-    );
-    buf.write(
-      'TEXT $priceX,$currentY,"${item.priceFont}",0,${item.priceFontSize},${item.priceFontSize},"$priceStr"\r\n',
-    );
-    buf.write(
-      'TEXT ${priceX + 1},$currentY,"${item.priceFont}",0,${item.priceFontSize},${item.priceFontSize},"$priceStr"\r\n',
-    ); // bold effect
+      final String priceStr;
+      if (item.pricePrefix.isNotEmpty) {
+        priceStr =
+            '${item.pricePrefix}$currency${displayPrice.toStringAsFixed(item.decimalPlaces)}';
+      } else {
+        String currencyPrefix = currency.endsWith(':') ? currency : '$currency:';
+        if (currency.isEmpty) currencyPrefix = '';
+        priceStr =
+            '$currencyPrefix${displayPrice.toStringAsFixed(item.decimalPlaces)}';
+      }
+
+      int priceX = getCenteredX(
+        priceStr,
+        centerX,
+        item.priceFont,
+        item.priceFontSize,
+      );
+      buf.write(
+        'TEXT $priceX,$currentY,"${item.priceFont}",0,${item.priceFontSize},${item.priceFontSize},"$priceStr"\r\n',
+      );
+      buf.write(
+        'TEXT ${priceX + 1},$currentY,"${item.priceFont}",0,${item.priceFontSize},${item.priceFontSize},"$priceStr"\r\n',
+      ); // bold effect
+      currentY += 20 + item.rowGap.toInt();
+    }
+
+    // 6. Date (optional)
+    if (item.showDate) {
+      final now = DateTime.now();
+      final dateStr =
+          '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
+      final dateX = getCenteredX(dateStr, centerX, "1", 1);
+      buf.write('TEXT $dateX,$currentY,"1",0,1,1,"$dateStr"\r\n');
+    }
 
     return buf.toString();
   }
